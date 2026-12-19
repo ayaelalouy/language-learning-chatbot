@@ -1,0 +1,52 @@
+{
+  "level_classifier": {
+    "baseline_tfidf_logreg": {
+      "accuracy": 0.5902864259028643,
+      "precision_macro": 0.5059059472393581,
+      "recall_macro": 0.5825808835651355,
+      "f1_macro": 0.5300479542122996
+    },
+    "distilbert": {
+      "accuracy": 0.7110834371108343,
+      "precision_macro": 0.6412947569531907,
+      "recall_macro": 0.6935703805782546,
+      "f1_macro": 0.661246614022319,
+      "precision_weighted": 0.7218645421249811,
+      "recall_weighted": 0.7110834371108343,
+      "f1_weighted": 0.7126487328593738,
+      "accuracy_within_1_level": 1.0
+    },
+    "n_train": 6423,
+    "n_val": 803,
+    "n_test": 803
+  },
+  "grammar_corrector": {
+    "jfleg_gleu_copy_baseline": 0.7876498756449757,
+    "jfleg_gleu_model": 0.7992046620730098,
+    "coedit_val_bleu_copy_baseline": 46.925621027501194,
+    "coedit_val_bleu_model": 50.9939320157821,
+    "coedit_val_exact_match": 0.010309278350515464,
+    "n_train": 6000,
+    "epochs": 2,
+    "prefix": "Fix all grammatical errors: "
+  },
+  "conversation": {
+    "perplexity_before": 165.30060661311649,
+    "perplexity_after": 17.700064726411345,
+    "n_train_dialogs": 4000,
+    "n_val_dialogs": 500,
+    "dataset_source": "OpenRL/daily_dialog"
+  },
+  "translation": {
+    "en_fr": {
+      "bleu": 41.21867993522604,
+      "model": "Helsinki-NLP/opus-mt-en-fr",
+      "n_eval": 200
+    },
+    "fr_en": {
+      "bleu": 42.60197816373561,
+      "model": "Helsinki-NLP/opus-mt-fr-en",
+      "n_eval": 200
+    }
+  }
+}

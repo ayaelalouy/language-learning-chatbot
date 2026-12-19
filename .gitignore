@@ -1,0 +1,6 @@
+models/
+results/
+results_*/
+__pycache__/
+*.zip
+.ipynb_checkpoints/

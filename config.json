@@ -1,0 +1,8 @@
+{
+  "level_model": "models/level_classifier",
+  "gec_model": "models/grammar_corrector",
+  "chat_model": "models/chat_model",
+  "translator_model": "Helsinki-NLP/opus-mt-en-fr",
+  "translator_fr_en_model": "Helsinki-NLP/opus-mt-fr-en",
+  "gec_prefix": "Fix all grammatical errors: "
+}
