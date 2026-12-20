@@ -28,8 +28,9 @@ streamlit run app.py
 ```
 
 ## Liens
-- Application : *(lien Streamlit à ajouter)*
-- Modèles : *(liens Hugging Face à ajouter)*
+- Application : - Application : https://language-learning-chatbot-8dvxx6eegva5rbzpo8ge4l.streamlit.app/
+- Modèles : https://huggingface.co/ayaelalouyelamerany
+
 
 ## Limites
 Les réponses du modèle de conversation peuvent être incohérentes ou hors sujet ; le niveau est estimé phrase par phrase ; les explications de correction sont des différences mot à mot, pas des règles de grammaire.
