@@ -1,8 +1,8 @@
 {
-  "level_model": "models/level_classifier",
-  "gec_model": "models/grammar_corrector",
-  "chat_model": "models/chat_model",
+  "level_model": "ayaelalouyelamerany/english-tutor-level",
+  "gec_model": "ayaelalouyelamerany/english-tutor-grammar",
+  "chat_model": "ayaelalouyelamerany/english-tutor-chat",
   "translator_model": "Helsinki-NLP/opus-mt-en-fr",
   "translator_fr_en_model": "Helsinki-NLP/opus-mt-fr-en",
-  "gec_prefix": "Fix all grammatical errors: "
+  "gec_prefix": "Fix grammatical errors in this sentence: "
 }
