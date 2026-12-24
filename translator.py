@@ -5,12 +5,21 @@ DEFAULT_MODELS = {
     "fr-en": "Helsinki-NLP/opus-mt-fr-en",
 }
 
+# The English-to-French main revision lacks safetensors. This revision
+# contains the official converted weights and matching tokenizer files.
+MODEL_REVISIONS = {
+    "Helsinki-NLP/opus-mt-en-fr": "c96fcd7f38a4c0d1ac9b61e255b47f3f7ff55e5e",
+}
+
 
 def load_model(name, device):
     from transformers import AutoTokenizer, AutoModelForSeq2SeqLM
 
-    return (AutoTokenizer.from_pretrained(name),
-            AutoModelForSeq2SeqLM.from_pretrained(name).to(device).eval())
+    revision = MODEL_REVISIONS.get(name)
+    options = {"revision": revision} if revision else {}
+    weight_options = {"use_safetensors": True} if name in DEFAULT_MODELS.values() else {}
+    return (AutoTokenizer.from_pretrained(name, **options),
+            AutoModelForSeq2SeqLM.from_pretrained(name, **options, **weight_options).to(device).eval())
 
 
 class Translator:

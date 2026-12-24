@@ -1,9 +1,9 @@
 import unittest
 from contextlib import nullcontext
 from types import SimpleNamespace
-from unittest.mock import patch
+from unittest.mock import patch, MagicMock
 
-from translator import Translator, DEFAULT_MODELS
+from translator import Translator, DEFAULT_MODELS, MODEL_REVISIONS, load_model
 
 
 class Batch(dict):
@@ -28,6 +28,17 @@ class FakeModel:
 
 
 class TranslationTests(unittest.TestCase):
+    def test_official_models_use_safetensors(self):
+        tokenizer = MagicMock()
+        model = MagicMock()
+        fake = SimpleNamespace(AutoTokenizer=tokenizer, AutoModelForSeq2SeqLM=model)
+        with patch.dict("sys.modules", {"transformers": fake}):
+            for name in DEFAULT_MODELS.values():
+                load_model(name, "cpu")
+                revision = {"revision": MODEL_REVISIONS[name]} if name in MODEL_REVISIONS else {}
+                tokenizer.from_pretrained.assert_called_with(name, **revision)
+                model.from_pretrained.assert_called_with(name, use_safetensors=True, **revision)
+
     def test_both_directions_and_cache(self):
         loaded = []
 
