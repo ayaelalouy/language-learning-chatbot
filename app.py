@@ -5,6 +5,7 @@ from chatbot import LanguageTutor, LEVEL_INFO_FR
 from translation_service import Translator
 
 st.set_page_config(page_title="English Tutor", page_icon="🎓", layout="centered")
+TRANSLATOR_VERSION = "3"
 
 
 with open("config.json", encoding="utf-8") as f:
@@ -12,12 +13,14 @@ with open("config.json", encoding="utf-8") as f:
 
 
 @st.cache_resource
-def load_translator():
+def load_translator(version):
+    """Include the version in Streamlit's resource cache key."""
     return Translator(cfg.get("translator_model"), cfg.get("translator_fr_en_model"))
 
 
 @st.cache_resource(show_spinner="Chargement des modèles IA...")
-def load_tutor():
+def load_tutor(version):
+    """Refresh the tutor when translation dependencies change."""
     return LanguageTutor(cfg["level_model"], cfg["gec_model"], cfg["chat_model"],
                          translator_model=cfg.get("translator_model"),
                          gec_prefix=cfg.get("gec_prefix"),
@@ -40,7 +43,7 @@ with st.sidebar:
         st.rerun()
     with st.expander("🔁 Traducteur FR ↔ EN"):
         st.caption("Choisis le sens de traduction et saisis ton texte.")
-        st.caption("Version du traducteur : 2")
+        st.caption(f"Version du traducteur : {TRANSLATOR_VERSION}")
         direction = st.radio("Sens", ["FR → EN", "EN → FR"], horizontal=True)
         with st.form("translation_form"):
             text_in = st.text_area("Texte à traduire", height=90, key="tr_input")
@@ -53,7 +56,7 @@ with st.sidebar:
                 try:
                     with st.spinner("Traduction..."):
                         code = "fr-en" if direction == "FR → EN" else "en-fr"
-                        res = load_translator().translate(text_in, code)
+                        res = load_translator(TRANSLATOR_VERSION).translate(text_in, code)
                     st.session_state.translation_result = (direction, res)
                 except Exception as exc:
                     st.error(f"Impossible de charger ou d’utiliser le modèle de traduction. {exc}")
@@ -84,7 +87,7 @@ for m in st.session_state.messages:
 # ---------------- Nouveau message ----------------
 user_msg = st.chat_input("Écris ton message en anglais...")
 if user_msg:
-    tutor = load_tutor()
+    tutor = load_tutor(TRANSLATOR_VERSION)
     st.session_state.messages.append({"role": "user", "content": user_msg})
     with st.chat_message("user"):
         st.markdown(user_msg)
