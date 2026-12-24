@@ -3,6 +3,7 @@ import re
 import difflib
 import torch
 import torch.nn.functional as F
+from translator import Translator
 from transformers import (AutoTokenizer, AutoModelForSequenceClassification,
                           AutoModelForSeq2SeqLM, AutoModelForCausalLM)
 
@@ -45,7 +46,7 @@ class LanguageTutor:
         # D. Traductions EN->FR et FR->EN (chargées à la demande, pour économiser la mémoire)
         self.tr_name = translator_model
         self.tr_fr_en_name = translator_fr_en_model
-        self._tr_cache = {}
+        self.translator = Translator(translator_model, translator_fr_en_model, self.device)
 
     # ---------- A. niveau ----------
     @torch.no_grad()
@@ -82,26 +83,12 @@ class LanguageTutor:
         return changes
 
     # ---------- D. traduction ----------
-    def _translate(self, name, text):
-        if not name:
-            return None
-        if name not in self._tr_cache:
-            tok = AutoTokenizer.from_pretrained(name)
-            mod = AutoModelForSeq2SeqLM.from_pretrained(name).to(self.device).eval()
-            self._tr_cache[name] = (tok, mod)
-        tok, mod = self._tr_cache[name]
-        enc = tok(text, return_tensors="pt", truncation=True, max_length=128).to(self.device)
-        with torch.no_grad():
-            out = mod.generate(**enc, max_new_tokens=128, num_beams=4)
-        return tok.decode(out[0], skip_special_tokens=True).strip()
-
     def translate(self, text):
-        # anglais -> français
-        return self._translate(self.tr_name, text)
+        return self.translator.translate(text, "en-fr")
 
     def translate_fr_en(self, text):
         # français -> anglais
-        return self._translate(self.tr_fr_en_name, text)
+        return self.translator.translate(text, "fr-en")
 
     # ---------- C. conversation ----------
     @torch.no_grad()
@@ -136,7 +123,11 @@ class LanguageTutor:
         reply, reply_level = self.generate_reply(history, corrected, target)
         result = {"user_level": user_level, "level_probs": probs, "corrected": corrected,
                   "changed": changed, "changes": changes, "reply": reply,
-                  "reply_level": reply_level, "target_level": target, "reply_fr": None}
+                  "reply_level": reply_level, "target_level": target, "reply_fr": None,
+                  "translation_error": None}
         if translate:
-            result["reply_fr"] = self.translate(reply)
+            try:
+                result["reply_fr"] = self.translate(reply)
+            except Exception as exc:
+                result["translation_error"] = str(exc)
         return result

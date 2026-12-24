@@ -2,21 +2,27 @@
 import json
 import streamlit as st
 from chatbot import LanguageTutor, LEVEL_INFO_FR
+from translator import Translator
 
 st.set_page_config(page_title="English Tutor", page_icon="🎓", layout="centered")
 
 
-@st.cache_resource(show_spinner="Chargement des modèles IA (première fois : 1 à 2 minutes)...")
+with open("config.json", encoding="utf-8") as f:
+    cfg = json.load(f)
+
+
+@st.cache_resource
+def load_translator():
+    return Translator(cfg.get("translator_model"), cfg.get("translator_fr_en_model"))
+
+
+@st.cache_resource(show_spinner="Chargement des modèles IA...")
 def load_tutor():
-    with open("config.json") as f:
-        cfg = json.load(f)
     return LanguageTutor(cfg["level_model"], cfg["gec_model"], cfg["chat_model"],
                          translator_model=cfg.get("translator_model"),
                          gec_prefix=cfg.get("gec_prefix"),
                          translator_fr_en_model=cfg.get("translator_fr_en_model"))
 
-
-tutor = load_tutor()
 
 # ---------------- Barre latérale ----------------
 with st.sidebar:
@@ -30,18 +36,30 @@ with st.sidebar:
     if st.button("🗑️ Nouvelle conversation"):
         st.session_state.messages = []
         st.session_state.history = []
+        st.session_state.levels = []
         st.rerun()
     with st.expander("🔁 Traducteur FR ↔ EN"):
-        st.caption("Tu ne sais pas dire quelque chose en anglais ? Écris-le en français.")
+        st.caption("Choisis le sens de traduction et saisis ton texte.")
         direction = st.radio("Sens", ["FR → EN", "EN → FR"], horizontal=True)
-        text_in = st.text_area("Texte à traduire", height=90, key="tr_input")
-        if st.button("Traduire") and text_in.strip():
-            with st.spinner("Traduction..."):
-                res = tutor.translate_fr_en(text_in) if direction == "FR → EN" else tutor.translate(text_in)
-            if res:
-                st.success(res)
+        with st.form("translation_form"):
+            text_in = st.text_area("Texte à traduire", height=90, key="tr_input")
+            submitted = st.form_submit_button("Traduire")
+        if submitted:
+            st.session_state.pop("translation_result", None)
+            if not text_in.strip():
+                st.warning("Saisis un texte à traduire.")
             else:
-                st.warning("Traducteur non configuré (voir config.json).")
+                try:
+                    with st.spinner("Traduction..."):
+                        code = "fr-en" if direction == "FR → EN" else "en-fr"
+                        res = load_translator().translate(text_in, code)
+                    st.session_state.translation_result = (direction, res)
+                except Exception as exc:
+                    st.error(f"Impossible de charger ou d’utiliser le modèle de traduction. {exc}")
+        if "translation_result" in st.session_state:
+            result_direction, res = st.session_state.translation_result
+            st.caption(f"Dernière traduction · {result_direction}")
+            st.success(res)
     st.divider()
     st.caption("Modèles : DistilBERT (niveau) · flan-t5-small (grammaire) · DialoGPT-small (conversation) · opus-mt-en-fr et opus-mt-fr-en (traduction)")
 
@@ -65,6 +83,7 @@ for m in st.session_state.messages:
 # ---------------- Nouveau message ----------------
 user_msg = st.chat_input("Écris ton message en anglais...")
 if user_msg:
+    tutor = load_tutor()
     st.session_state.messages.append({"role": "user", "content": user_msg})
     with st.chat_message("user"):
         st.markdown(user_msg)
@@ -86,6 +105,8 @@ if user_msg:
             details.append("📊 **Niveau estimé :** " + out["user_level"] + " — " + LEVEL_INFO_FR.get(out["user_level"], ""))
         if show_fr and out["reply_fr"]:
             details.append("🇫🇷 **Traduction :** " + out["reply_fr"])
+        if show_fr and out.get("translation_error"):
+            details.append("Traduction indisponible. " + out["translation_error"])
         text = "\n\n".join(details)
         if text:
             with st.expander("Détails", expanded=out["changed"]):

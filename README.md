@@ -15,6 +15,13 @@ streamlit run app.py
 ```
 `config.json` indique où charger les modèles (dossiers locaux ou dépôts Hugging Face Hub).
 
+### Traduction dans les deux sens
+
+Dans la barre latérale, ouvre **Traducteur FR ↔ EN**, choisis **EN → FR** ou **FR → EN**, puis clique sur **Traduire**. Chaque modèle est chargé à la première utilisation. Un accès à Hugging Face est nécessaire si le modèle n’est pas déjà en cache.
+
+Pour traduire les réponses du chatbot, active **Traduire les réponses en français**. Les clés `translator_model` et `translator_fr_en_model` de `config.json` définissent les modèles EN → FR et FR → EN.
+
+Les tests de routage se lancent avec `python -m unittest discover -s tests -v` et utilisent des modèles simulés.
 ## Structure
 ```
 ├── app.py                 # interface Streamlit
