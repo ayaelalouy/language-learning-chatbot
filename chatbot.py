@@ -3,7 +3,7 @@ import re
 import difflib
 import torch
 import torch.nn.functional as F
-from translator import Translator
+from translation_service import Translator
 from transformers import (AutoTokenizer, AutoModelForSequenceClassification,
                           AutoModelForSeq2SeqLM, AutoModelForCausalLM)
 

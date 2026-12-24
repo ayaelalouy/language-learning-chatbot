@@ -2,7 +2,7 @@
 import json
 import streamlit as st
 from chatbot import LanguageTutor, LEVEL_INFO_FR
-from translator import Translator
+from translation_service import Translator
 
 st.set_page_config(page_title="English Tutor", page_icon="🎓", layout="centered")
 
@@ -40,6 +40,7 @@ with st.sidebar:
         st.rerun()
     with st.expander("🔁 Traducteur FR ↔ EN"):
         st.caption("Choisis le sens de traduction et saisis ton texte.")
+        st.caption("Version du traducteur : 2")
         direction = st.radio("Sens", ["FR → EN", "EN → FR"], horizontal=True)
         with st.form("translation_form"):
             text_in = st.text_area("Texte à traduire", height=90, key="tr_input")

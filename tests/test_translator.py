@@ -3,7 +3,7 @@ from contextlib import nullcontext
 from types import SimpleNamespace
 from unittest.mock import patch, MagicMock
 
-from translator import Translator, DEFAULT_MODELS, MODEL_REVISIONS, load_model
+from translation_service import Translator, DEFAULT_MODELS, MODEL_REVISIONS, load_model
 
 
 class Batch(dict):
